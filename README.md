@@ -23,3 +23,11 @@ python train.py                                   # saves unet_best.pth
 python test.py --model unet_best.pth --input_dir <images> --output_dir <masks>
 python hackathon_checker.py                       # set RESULT_DIR / GT_DIR inside the script
 ```
+
+## Where this is thin
+
+- **No scores are recorded here.** IoU and Dice are computed by `hackathon_checker.py` on your own split.
+- **The data and the trained weights are not in the repo.**
+- **The checker's folders are set inside the script** (`RESULT_DIR`, `GT_DIR`), not passed as arguments.
+- **No tests.**
+
