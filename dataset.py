@@ -10,16 +10,32 @@ class RoadSegDataset(Dataset):
     """
     Optimized, memory-safe dataset:
     - Correct magic methods (__init__, __len__, __getitem__)
+    - Discovers valid image/mask pairs in data_dir when files is not given
     - Fast PIL resize before numpy conversion
     - Optional albumentations augment_fn
     """
 
-    def __init__(self, data_dir, files, patch_size=224, is_train=True, augment_fn=None):
+    def __init__(self, data_dir, files=None, patch_size=224, is_train=True, augment_fn=None):
         self.data_dir = data_dir
+        if files is None:
+            files = self._find_pairs(data_dir)
+            print("Total valid pairs:", len(files))
         self.files = files
         self.patch_size = patch_size
         self.is_train = is_train
         self.augment_fn = augment_fn
+
+    @staticmethod
+    def _find_pairs(data_dir):
+        """Basenames that have both a *_sat.jpg image and a *_mask.png mask."""
+        all_imgs = sorted([f for f in os.listdir(data_dir) if f.endswith("_sat.jpg")])
+
+        basenames = []
+        for imgfile in all_imgs:
+            base = imgfile.replace("_sat.jpg", "")
+            if os.path.exists(os.path.join(data_dir, base + "_mask.png")):
+                basenames.append(base)
+        return basenames
 
     def __len__(self):
         return len(self.files)
